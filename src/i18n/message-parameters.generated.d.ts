@@ -166,6 +166,7 @@ export type MessageParameters = {
   "workbench.about": never;
   "workbench.activateLight": never;
   "workbench.advanced": never;
+  "workbench.author": never;
   "workbench.background": never;
   "workbench.by": never;
   "workbench.compare": never;
@@ -205,6 +206,7 @@ export type MessageParameters = {
   "workbench.pairsGrid": never;
   "workbench.preferences": never;
   "workbench.preserveColors": never;
+  "workbench.preserveTransparency": never;
   "workbench.preview": never;
   "workbench.profile": never;
   "workbench.profilePlaceholder": never;
@@ -225,6 +227,7 @@ export type MessageParameters = {
   "workbench.shadows": never;
   "workbench.signature": never;
   "workbench.sizeHelp": never;
+  "workbench.sourceCode": never;
   "workbench.split": never;
   "workbench.splitHelp": never;
   "workbench.swap": never;
@@ -234,6 +237,7 @@ export type MessageParameters = {
   "workbench.treated": never;
   "workbench.treatedImage": never;
   "workbench.treatment": never;
+  "workbench.version": never;
   "workbench.view": never;
   "workbench.webpLossless": never;
   "workbench.width": never;

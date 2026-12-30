@@ -144,6 +144,23 @@ export function mountWorkbench(root: HTMLElement) {
   const panels = tabs.map((tab) =>
     root.querySelector<HTMLElement>(`#${tab.getAttribute("aria-controls")}`)!,
   );
+  const leaders = Array.from(root.querySelectorAll<HTMLElement>(".about-leader"));
+  const updateLeaders = () => {
+    for (const leader of leaders) {
+      const width = leader.getBoundingClientRect().width;
+      if (!width) continue;
+      const measure = root.ownerDocument.createElement("span");
+      measure.className = "about-measure";
+      measure.textContent = ".";
+      leader.append(measure);
+      const characterWidth = measure.getBoundingClientRect().width;
+      measure.remove();
+      if (characterWidth) leader.textContent = ".".repeat(Math.floor(width / characterWidth));
+    }
+  };
+  const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updateLeaders);
+  leaders.forEach((leader) => observer?.observe(leader));
+  root.ownerDocument.fonts?.ready.then(updateLeaders);
   const selectTab = (selected: HTMLButtonElement) => {
     tabs.forEach((tab, index) => {
       const active = tab === selected;
@@ -152,6 +169,7 @@ export function mountWorkbench(root: HTMLElement) {
       panels[index].hidden = !active;
     });
     settings.scrollTop = 0;
+    if (selected.id === "tab-about") updateLeaders();
   };
   for (const tab of tabs) {
     tab.addEventListener("click", () => selectTab(tab));
@@ -174,6 +192,9 @@ export function mountWorkbench(root: HTMLElement) {
     });
   }
   return {
+    dispose() {
+      observer?.disconnect();
+    },
     setAnimationMode(active: boolean) {
       pulseTab.hidden = !active;
       root.querySelector<HTMLElement>("#animation-recipe-note")!.hidden = !active;

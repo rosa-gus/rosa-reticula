@@ -32,7 +32,7 @@ test('HTML template mounts translated controls, metadata, and reusable help pane
     assert.equal(root.querySelector(`#${id}`)?.tagName, 'SELECT')
   assert.equal(root.querySelector('#curve option[value="linear"]')?.textContent, 'Linear')
   assert.deepEqual([...root.querySelectorAll('#dither-method option')].map(option => option.textContent), [
-    'Bayer', 'Floyd–Steinberg', 'Blue noise', 'Dots',
+    'Ordered Bayer', 'Floyd–Steinberg', 'Blue noise', 'Dots',
   ])
   assert.deepEqual([...root.querySelectorAll('.advanced #bayer-size option')].map(option => option.textContent), [
     '2×2', '4×4', '8×8',

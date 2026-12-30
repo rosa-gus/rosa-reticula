@@ -124,6 +124,29 @@ test('cell size scales Bayer and paired ranks on both axes, including partial ce
     }))
   }
 })
+test('Bayer quantization samples cell means, including partial cells, with and without pairs', () => {
+  const width = 5, height = 4
+  const base = Uint8Array.from({ length: width * height }, (_, i) => (i + 1) * 10)
+  // The four cell means are 70, 95, 170, and 195.
+  const before = base.slice()
+  for (const pairs of [0, 1]) {
+    const parameters = {
+      ...original, cellSize: 3, palette: [0, 1],
+      shadows: [0, 0.001, 0.999, 1], signature: [0, 0.001, 0.999, 1],
+      protection: 0, pairs,
+    } as const
+    const upperRight = pairs === 1 ? 255 : 0
+    const expected = Uint8Array.of(
+      255, 255, 255, upperRight, upperRight,
+      255, 255, 255, upperRight, upperRight,
+      255, 255, 255, upperRight, upperRight,
+      0, 0, 0, 255, 255,
+    )
+    assert.deepEqual(screenGray(base, width, height, parameters).gray, expected)
+    assert.deepEqual(base, before)
+  }
+})
+
 test('Floyd–Steinberg diffuses error in alternating directions within the image edges', () => {
   const input = Uint8Array.of(95, 148, 132, 68, 108, 159, 42, 177, 120, 133, 110, 145)
   const expected = Uint8Array.of(0, 255, 0, 0, 0, 255, 0, 255, 255, 0, 255, 0)
@@ -199,6 +222,33 @@ test('dot spacing follows cell size and wraps on both axes at partial tiles', ()
     })
     assert.deepEqual(rendered.gray, expected)
   }
+})
+
+test('dots sample the cell mean rather than the whole dot period and retain source tones for pairs', () => {
+  const width = 5, height = 4
+  const base = Uint8Array.from({ length: width * height }, (_, i) => (i + 1) * 10)
+  const before = base.slice()
+  const means = Uint8Array.of(
+    70, 70, 70, 95, 95,
+    70, 70, 70, 95, 95,
+    70, 70, 70, 95, 95,
+    170, 170, 170, 195, 195,
+  )
+  const parameters = { ...binaryScreen, ditherMethod: 'dot', cellSize: 3 } as const
+  const { pitch, table } = dotScreen(parameters.palette, parameters.cellSize)
+  assert.equal(pitch, 12)
+  const expected = Uint8Array.from(means, (tone, i) => {
+    const x = i % width, y = Math.floor(i / width)
+    return table[((y % pitch) * pitch + x % pitch) * 256 + tone]
+  })
+  assert.deepEqual(screenGray(base, width, height, parameters).gray, expected)
+
+  const paired = { ...parameters, pairs: 1, signature: [0, 0.001, 0.999, 1] } as const
+  assert.deepEqual(
+    screenGray(base, width, height, paired),
+    screenGray(base, width, height, { ...paired, ditherMethod: 'blue-noise' }),
+  )
+  assert.deepEqual(base, before)
 })
 
 test('all base patterns share the Rosa pair mask and keep the base when intensity is zero', () => {

@@ -56,6 +56,23 @@ export function screenGray(
   p: Parameters,
 ): GrayFrame {
   if (p.screen === 0) return { width, height, gray: base.slice() };
+  let sampled = base;
+  if ((p.ditherMethod === "bayer" || p.ditherMethod === "dot") && p.cellSize > 1) {
+    sampled = new Uint8Array(base.length);
+    for (let top = 0; top < height; top += p.cellSize) {
+      for (let left = 0; left < width; left += p.cellSize) {
+        const bottom = Math.min(top + p.cellSize, height),
+          right = Math.min(left + p.cellSize, width);
+        let sum = 0;
+        for (let y = top; y < bottom; y++)
+          for (let x = left; x < right; x++) sum += base[y * width + x];
+        const average = roundEven(sum / ((bottom - top) * (right - left)));
+        for (let y = top; y < bottom; y++)
+          sampled.fill(average, y * width + left, y * width + right);
+      }
+    }
+  }
+  const pairedTones = p.ditherMethod === "bayer" ? sampled : base;
   const blur = gaussianBlur(base, width, height, p.blur);
   const bayer = bayerMatrices[p.bayerSize];
   const blueNoise = p.ditherMethod === "blue-noise";
@@ -106,10 +123,11 @@ export function screenGray(
       if (dot) rank = dotRowOffset + (x % dot.pitch);
       else if (blueNoise) rank = blueNoiseRanks[blueNoiseRowOffset + (column % BLUE_NOISE_SIZE)];
       else rank = bayerRow[column % bayer.length];
-      const referenceLevel = diffused ? diffused[i] : regular![rank * 256 + v];
+      // Cell averages drive quantization; masks and blending use the source tone.
+      const referenceLevel = diffused ? diffused[i] : regular![rank * 256 + sampled[i]];
       const reference = composite(referenceLevel, v, weight);
       const pairs = composite(
-        paired[pairedRanks[pairedRowOffset + (column % 16)] * 256 + v],
+        paired[pairedRanks[pairedRowOffset + (column % 16)] * 256 + pairedTones[i]],
         v,
         weight,
       );

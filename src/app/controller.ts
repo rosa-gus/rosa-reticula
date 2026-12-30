@@ -23,6 +23,8 @@ import {
   type ExportFormat,
   paint,
   prepare,
+  prepareAlpha,
+  withAlpha,
 } from "../browser/image.ts";
 import { examples, sample } from "../browser/sample.ts";
 import type { Example } from "../browser/sample.ts";
@@ -42,6 +44,7 @@ export function mount(root: HTMLElement): void {
   const exportButton = el<HTMLButtonElement>("export-image"),
     status = el("status");
   const formatSelect = el<HTMLSelectElement>("export-format");
+  const preserveTransparency = el<HTMLInputElement>("preserve-transparency");
   const formatMenu = mountSelect(formatSelect);
   const preserveColors = el<HTMLInputElement>("preserve-colors"),
     duotoneControls = [
@@ -73,6 +76,7 @@ export function mount(root: HTMLElement): void {
     recipe = copyRecipe(baseline);
   let bitmap: ImageBitmap | undefined,
     prepared: Frame | undefined,
+    preparedAlpha: Uint8Array | undefined,
     preparationKey = "";
   let sourceId = 0,
     revision = 0,
@@ -208,6 +212,8 @@ export function mount(root: HTMLElement): void {
     root,
     () => {
       refreshExport();
+      el("canvas-wrap").classList.toggle("has-transparency", !video.active && preserveTransparency.checked);
+      if (video.active && prepared) paint(originalCanvas, prepared);
       if (!video.active) schedule();
     },
     (error) => message(() => errorMessage(error, "videoExport"), true),
@@ -221,7 +227,9 @@ export function mount(root: HTMLElement): void {
       message(() => errorMessage(workerError(response.code)), true);
       return;
     }
-    if (!video.active) paint(resultCanvas, response.frame);
+    if (!video.active) paint(resultCanvas, preserveTransparency.checked && preparedAlpha
+      ? withAlpha(response.frame, preparedAlpha)
+      : response.frame);
     if (prepared) video.updateSource(prepared, recipe.parameters);
     readyRevision = response.revision;
     exportButton.disabled = exporting;
@@ -270,6 +278,7 @@ export function mount(root: HTMLElement): void {
       const key = `${p.width}:${p.background}`;
       if (!prepared || key !== preparationKey) {
         prepared = prepare(bitmap, p);
+        preparedAlpha = undefined;
         preparationKey = key;
         sourceId++;
         paint(originalCanvas, prepared);
@@ -283,6 +292,12 @@ export function mount(root: HTMLElement): void {
           "--image-ratio",
           String(prepared.width / prepared.height),
         );
+      }
+      if (!video.active && preserveTransparency.checked) {
+        preparedAlpha ??= prepareAlpha(bitmap, prepared.width, prepared.height);
+        paint(originalCanvas, withAlpha(prepared, preparedAlpha));
+      } else {
+        paint(originalCanvas, prepared);
       }
       client.submit({
         revision,
@@ -304,6 +319,11 @@ export function mount(root: HTMLElement): void {
     clearTimeout(timer);
     timer = setTimeout(process, 80);
   };
+  preserveTransparency.addEventListener("change", () => {
+    el("opaque-note").hidden = preserveTransparency.checked;
+    el("canvas-wrap").classList.toggle("has-transparency", preserveTransparency.checked && !video.active);
+    schedule();
+  });
   const change = (patch: Partial<Parameters>) => {
     try {
       recipe.parameters = validateParameters({
@@ -341,6 +361,7 @@ export function mount(root: HTMLElement): void {
       bitmap?.close();
       bitmap = next;
       prepared = nextPrepared;
+      preparedAlpha = undefined;
       sourceId++;
       preparationKey = `${recipe.parameters.width}:${recipe.parameters.background}`;
       filename = name;
@@ -794,6 +815,7 @@ export function mount(root: HTMLElement): void {
     if (!event.persisted) {
       client.dispose();
       video.dispose();
+      workbench.dispose();
       bitmap?.close();
       clearTimeout(timer);
       disposeTooltips();

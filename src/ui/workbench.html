@@ -151,7 +151,7 @@
                       <span data-help="dither-method"></span>
                     </div>
                     <select id="dither-method" aria-describedby="dither-method-help">
-                      <option value="bayer">Bayer</option>
+                      <option value="bayer">Ordered Bayer</option>
                       <option value="floyd-steinberg">Floyd–Steinberg</option>
                       <option value="blue-noise" data-i18n="controls.blueNoise"></option>
                       <option value="dot" data-i18n="controls.dot"></option>
@@ -360,9 +360,13 @@
                 <option value="webp" data-i18n="workbench.webpLossless"></option>
               </select>
               <p class="field-note output-format-note">
-                <span data-i18n="workbench.lossless"></span> /
-                <span data-i18n="workbench.opaque"></span>
+                <span data-i18n="workbench.lossless"></span><span id="opaque-note"> / <span data-i18n="workbench.opaque"></span></span>
               </p>
+              <label class="preserve-colors" for="preserve-transparency">
+                <input id="preserve-transparency" class="sr-only" type="checkbox">
+                <span class="checkbox-mark" aria-hidden="true">[<span class="checkbox-symbol">X</span>]</span>
+                <span data-i18n="workbench.preserveTransparency"></span>
+              </label>
             </section>
             <div id="video-output" hidden>
               <section class="output-format-section" aria-labelledby="video-format-heading">
@@ -423,42 +427,35 @@
             </div>
           </section>
           <section id="about-settings" role="tabpanel" aria-labelledby="tab-about" hidden>
+            <div class="about-identity">
+              <span class="footer-glyph" aria-hidden="true">
+                <span>R</span>
+                <span>O S A</span>
+                <span>R E T Í C</span>
+                <span>U L A</span>
+                <span>R</span>
+              </span>
+            </div>
             <p class="workbench-description" data-i18n="workbench.description"></p>
-            <p class="meta about-local"><span data-i18n="workbench.local"></span><span class="inline-divider inline-divider--outlined" aria-hidden="true"></span><span class="brand-version"></span></p>
-<footer class="page-footer">
-  <div class="footer-identity">
-    <span class="footer-glyph" aria-hidden="true">
-      <span>R</span>
-      <span>O S A</span>
-      <span>R E T Í C</span>
-      <span>U L A</span>
-      <span>R</span>
-    </span>
-    <span class="footer-wordmark">Rosa Retícula</span>
-    <span class="footer-byline meta">
-      <span data-i18n="workbench.by"></span>
-      <a
-        class="author-link"
-        href="https://rosa-gus.github.io/portfolio"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span class="author-accent">rosa</span>-gus
-      </a>
-    </span>
-  </div>
-  <nav class="footer-links" aria-label="" data-i18n-aria-label="workbench.resources">
-    <a href="https://github.com/rosa-gus/rosa-reticula" target="_blank" rel="noopener noreferrer">
-      <span data-i18n="workbench.repository"></span>
-      <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span>
-    </a>
-    <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">
-      <span class="sr-only" data-i18n="workbench.license"></span>
-      <span data-license></span>
-      <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span>
-    </a>
-  </nav>
-</footer>
+            <p class="meta about-local" data-i18n="workbench.local"></p>
+            <dl class="about-credits">
+              <div class="about-credit">
+                <dt data-i18n="workbench.author"></dt><span class="about-leader" aria-hidden="true"></span>
+                <dd><a href="https://rosa-gus.github.io/portfolio" target="_blank" rel="noopener noreferrer">rosa gus <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></dd>
+              </div>
+              <div class="about-credit">
+                <dt data-i18n="workbench.sourceCode"></dt><span class="about-leader" aria-hidden="true"></span>
+                <dd><a href="https://github.com/rosa-gus/rosa-reticula" target="_blank" rel="noopener noreferrer">GitHub <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></dd>
+              </div>
+              <div class="about-credit">
+                <dt data-i18n="workbench.license"></dt><span class="about-leader" aria-hidden="true"></span>
+                <dd><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer"><span data-license></span> <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></dd>
+              </div>
+              <div class="about-credit">
+                <dt data-i18n="workbench.version"></dt><span class="about-leader" aria-hidden="true"></span>
+                <dd class="brand-version"></dd>
+              </div>
+            </dl>
           </section>
         </div>
       </aside>
