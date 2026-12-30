@@ -21,7 +21,7 @@ export interface PulseSettings {
 export const defaultPulse: PulseSettings = {
   model: "organic", speed: 0.5, scale: 0.45, complexity: 0.6,
   pulsation: 0.5, seed: 1,
-  frequency: 0.5, intensity: 0.7, radius: 0.4, softness: 0.8,
+  frequency: 0.5, intensity: 0.3, radius: 0.4, softness: 0.8,
   minimum: 0.1, x: 0.5, y: 0.5, curve: "breath", polarity: "light",
 };
 

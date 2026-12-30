@@ -28,28 +28,50 @@ function mountedWorkbench() {
 
 test('HTML template mounts translated controls, metadata, and reusable help panels', () => {
   const root = mountedWorkbench()
-  for (const id of ['language', 'examples', 'profile', 'curve', 'export-format'])
+  for (const id of ['language', 'examples', 'profile', 'curve', 'dither-method', 'bayer-size', 'export-format'])
     assert.equal(root.querySelector(`#${id}`)?.tagName, 'SELECT')
   assert.equal(root.querySelector('#curve option[value="linear"]')?.textContent, 'Linear')
-  assert.equal(root.querySelector('#export-label')?.textContent, 'EXPORT PNG')
-  assert.equal(root.querySelector('#select-image')?.textContent.trim(), '[Open image]')
+  assert.deepEqual([...root.querySelectorAll('#dither-method option')].map(option => option.textContent), [
+    'Bayer', 'Floyd–Steinberg', 'Blue noise', 'Dots',
+  ])
+  assert.deepEqual([...root.querySelectorAll('.advanced #bayer-size option')].map(option => option.textContent), [
+    '2×2', '4×4', '8×8',
+  ])
+  assert.ok(root.querySelector('#bayer-size option[value="4"][selected]'))
+  assert.ok(root.querySelector('#preserve-colors[type="checkbox"]:not([checked])'))
+  assert.equal(root.querySelector('#preserve-colors + .checkbox-mark[aria-hidden="true"]')?.textContent, '[X]')
+  assert.equal(root.querySelector('label[for="preserve-colors"] [data-i18n]')?.textContent, 'Preserve image colors')
+  assert.equal(root.querySelector('#export-image')?.textContent.trim(), 'EXPORT PNG')
+  assert.equal(root.querySelector('#select-image')?.textContent.trim(), 'Open image')
   assert.equal(root.querySelector('#result-canvas')?.getAttribute('aria-label'), 'Treated image')
+  assert.ok(root.querySelector('#canvas-wrap > .drop-overlay [data-i18n="workbench.drop"]'))
   const info = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.equal(root.querySelector('.brand-version')?.textContent, `v${info.version}`)
   assert.equal(root.querySelector('[data-license]')?.textContent, info.license)
   assert.equal(root.querySelector('[data-brand-image]')?.getAttribute('src'), './rosa-reticula-brand.png')
-  assert.equal(root.querySelectorAll('#tone-controls input[type="range"]').length, 4)
+  assert.equal(root.querySelectorAll('#tone-controls input[type="range"]').length, 5)
+  assert.deepEqual([...root.querySelectorAll('#tone-controls input, #tone-controls select')].map(control => control.id), [
+    'contrast', 'dither-method', 'screen', 'cellSize', 'pairs', 'protection',
+  ])
+  assert.equal(root.querySelector('#dither-controls h3')?.textContent, 'Dither method')
+  assert.ok(root.querySelector('#dither-controls h3 label[for="dither-method"]'))
+  for (const id of ['profile', 'dither-method', 'bayer-size', 'curve', 'pulse-model', 'pulse-curve', 'export-format', 'video-format'])
+    assert.ok(root.querySelector(`.subsection-heading :is(h2, h3) label[for="${id}"]`)?.textContent, id)
+  assert.equal(root.querySelectorAll('#dither-controls input[type="range"]').length, 4)
+  assert.ok(root.querySelector('.settings-content[role="region"][tabindex="0"]'))
   assert.equal(root.querySelectorAll('.advanced input[type="range"]').length, 1)
-  assert.equal(root.querySelectorAll('.tooltip-trigger').length, 8)
+  assert.equal(root.querySelectorAll('.tooltip-trigger').length, 10)
   assert.equal(root.querySelectorAll('template').length, 0)
   assert.equal(root.querySelectorAll('option span').length, 0)
-  for (const id of ['contrast', 'screen', 'pairs', 'protection', 'blur']) {
+  for (const id of ['contrast', 'screen', 'cellSize', 'pairs', 'protection', 'blur']) {
     const input = root.querySelector(`#${id}`)!
     assert.equal(input.getAttribute('data-param'), id)
     assert.equal(input.getAttribute('aria-describedby'), `${id}-help`)
     assert.ok(root.querySelector(`label[for="${id}"]`)?.textContent)
     assert.ok(root.querySelector(`#${id}-value[for="${id}"]`))
   }
+  assert.ok(root.querySelector('#cellSize[min="1"][max="8"][step="1"]'))
+  assert.equal(root.querySelector('label[for="cellSize"]')?.textContent, 'Cell size')
 })
 
 test('template IDs and accessibility references satisfy the controller contract', () => {
@@ -84,8 +106,18 @@ test('all HTML translation keys exist and language changes preserve controls and
   await setLocale('pt-BR', { persist: false, updateUrl: false })
   try {
     localize(root as unknown as HTMLElement)
-    assert.equal(root.querySelector('#select-image')?.textContent.trim(), '[Abrir imagem]')
+    assert.equal(root.querySelector('#select-image')?.textContent.trim(), 'Abrir imagem')
+    assert.equal(root.querySelector('#mode-image')?.textContent.trim(), 'Imagem')
+    assert.equal(root.querySelector('#tab-treatment')?.textContent.trim(), 'Tratamento')
+    assert.equal(root.querySelector('#pulse-play')?.textContent.trim(), 'Reproduzir')
+    assert.equal(root.querySelector('[popovertarget="dither-method-help"]')?.textContent.trim(), '[?]')
     assert.equal(root.querySelector('#contrast-help .tooltip-title')?.textContent, 'Contraste')
+    assert.equal(root.querySelector('#cellSize-help .tooltip-title')?.textContent, 'Tamanho da célula')
+    assert.ok(root.querySelector('#cellSize-help [data-help-explanation]')?.textContent.includes('Matriz Bayer'))
+    assert.equal(root.querySelector('label[for="bayer-size"]')?.textContent, 'Matriz Bayer')
+    assert.equal(root.querySelector('label[for="preserve-colors"] [data-i18n]')?.textContent, 'Preservar cores da imagem')
+    assert.equal(root.querySelector('#dither-method option[value="blue-noise"]')?.textContent, 'Ruído azul')
+    assert.equal(root.querySelector('#dither-method option[value="dot"]')?.textContent, 'Pontos')
     assert.equal(root.querySelector('#result-canvas'), canvas)
     assert.equal(root.querySelector('#contrast'), contrast)
     assert.equal(contrast.getAttribute('value'), '1.7')
@@ -118,6 +150,8 @@ test('media tabs and animation controls share the existing accessible workbench 
   }
   assert.ok(root.querySelector('#pulse-model option[value="organic"]')?.hasAttribute('selected'))
   assert.ok(root.querySelector('#pulse-model option[value="point"]'))
+  assert.equal(root.querySelector('#pulse-controls .subsection-heading h2 label[for="pulse-model"]')?.textContent, 'Model')
+  assert.ok(root.querySelector('section[aria-labelledby="pulse-model-heading"] #pulse-model'))
   for (const id of ['radius', 'softness'])
     assert.ok(root.querySelector(`#pulse-${id}`)?.closest('[data-light-model="point"]')?.hasAttribute('hidden'))
   for (const id of ['speed', 'scale', 'complexity', 'pulsation'])
@@ -135,6 +169,8 @@ test('settings tabs follow the media mode and retain their controls across navig
   const treatment = root.querySelector<HTMLButtonElement>('#tab-treatment')!
   const pulse = root.querySelector<HTMLButtonElement>('#tab-pulse')!
   const output = root.querySelector<HTMLButtonElement>('#tab-output')!
+  const about = root.querySelector<HTMLButtonElement>('#tab-about')!
+  const aboutPanel = root.querySelector<HTMLElement>('#about-settings')!
   const outputPanel = root.querySelector<HTMLElement>('#output-settings')!
   const pulsePanel = root.querySelector<HTMLElement>('#pulse-controls')!
   const width = outputPanel.querySelector<HTMLInputElement>('#width')!
@@ -151,6 +187,7 @@ test('settings tabs follow the media mode and retain their controls across navig
   width.value = '800'
 
   workbench.setAnimationMode(true)
+  assert.equal(pulse.hidden, false)
   assert.equal(pulse.getAttribute('aria-selected'), 'true')
   assert.equal(pulsePanel.hidden, false)
   assert.equal(outputPanel.hidden, true)
@@ -159,6 +196,13 @@ test('settings tabs follow the media mode and retain their controls across navig
   assert.equal(pulsePanel.hidden, true)
   assert.equal(outputPanel.querySelector('#width'), width)
   assert.equal(width.value, '800')
+
+  about.click()
+  assert.equal(aboutPanel.hidden, false)
+  assert.ok(aboutPanel.querySelector('.footer-glyph'))
+  assert.ok(aboutPanel.querySelector('a[href="https://github.com/rosa-gus/rosa-reticula"]'))
+  output.click()
+  assert.equal(aboutPanel.hidden, true)
 
   workbench.setAnimationMode(false)
   assert.equal(pulse.hidden, true)

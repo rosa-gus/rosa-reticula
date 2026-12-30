@@ -1,13 +1,15 @@
 import template from "./workbench.html?raw";
 import { localize, t, type StaticMessageKey } from "../i18n/runtime.ts";
 import packageInfo from "../../package.json" with { type: "json" };
+import { MAX_CELL_SIZE } from "../core/screens.ts";
 
-type ControlId = "contrast" | "screen" | "pairs" | "protection" | "blur";
-type HelpId = ControlId | "duotone" | "pulse-frequency" | "pulse-intensity";
+type ControlId = "contrast" | "screen" | "cellSize" | "pairs" | "protection" | "blur";
+type HelpId = ControlId | "dither-method" | "duotone" | "pulse-frequency" | "pulse-intensity";
 
 const controls = [
   { id: "contrast", label: "controls.contrast", min: 0, max: 3, step: 0.01 },
   { id: "screen", label: "controls.screen", min: 0, max: 1, step: 0.01 },
+  { id: "cellSize", label: "controls.cellSize", min: 1, max: MAX_CELL_SIZE, step: 1 },
   { id: "pairs", label: "controls.pairs", min: 0, max: 1, step: 0.01 },
   { id: "protection", label: "controls.protection", min: 0, max: 1, step: 0.01 },
   { id: "blur", label: "controls.blur", min: 0, max: 5, step: 0.1 },
@@ -56,6 +58,17 @@ export function mountWorkbench(root: HTMLElement) {
     input.setAttribute("max", String(max));
     input.setAttribute("step", String(step));
     input.setAttribute("aria-describedby", `${id}-help`);
+    const marks = fragment.querySelector<HTMLElement>(".range-marks")!;
+    const count = id === "cellSize" ? max - min + 1 : 5;
+    for (let index = 0; index < count; index++) {
+      marks.append(root.ownerDocument.createElement("span"));
+    }
+    if (id === "contrast") {
+      const neutral = root.ownerDocument.createElement("span");
+      neutral.className = "range-neutral";
+      neutral.style.left = `${((1 - min) / (max - min)) * 100}%`;
+      marks.append(neutral);
+    }
     const caption = fragment.querySelector<HTMLLabelElement>("label")!;
     caption.setAttribute("for", id);
     caption.setAttribute("data-i18n", label);
@@ -65,9 +78,13 @@ export function mountWorkbench(root: HTMLElement) {
     fragment.querySelector("[data-control-help]")!.replaceWith(
       createHelp(id, label),
     );
-    if (id === "blur") root.querySelector("#blur-control")!.replaceWith(fragment);
-    else root.querySelector("#tone-controls")!.append(fragment);
+    if (id === "contrast" || id === "blur")
+      root.querySelector(`#${id}-control`)!.replaceWith(fragment);
+    else root.querySelector("#dither-controls")!.append(fragment);
   }
+  root.querySelector('[data-help="dither-method"]')!.replaceWith(
+    createHelp("dither-method", "controls.ditherMethod"),
+  );
   root.querySelector('[data-help="duotone"]')!.replaceWith(
     createHelp("duotone", "controls.duotone"),
   );
@@ -83,6 +100,10 @@ export function mountWorkbench(root: HTMLElement) {
     input.id = `pulse-${id}`;
     input.dataset.pulse = id;
     input.min = String(min); input.max = String(max); input.step = String(step);
+    const marks = fragment.querySelector<HTMLElement>(".range-marks")!;
+    for (let index = 0; index < 5; index++) {
+      marks.append(root.ownerDocument.createElement("span"));
+    }
     const label = fragment.querySelector("label")!;
     label.setAttribute("for", input.id);
     const title = `video.${id}` as const;
@@ -141,28 +162,17 @@ export function mountWorkbench(root: HTMLElement) {
       switch (event.key) {
         case "Home": next = available[0]; break;
         case "End": next = available[available.length - 1]; break;
+        case "ArrowUp":
         case "ArrowLeft": next = available[(index - 1 + available.length) % available.length]; break;
+        case "ArrowDown":
         case "ArrowRight": next = available[(index + 1) % available.length]; break;
         default: return;
       }
       event.preventDefault();
-      selectTab(next);
+      next.click();
       next.focus();
     });
   }
-  const headerMenu = root.querySelector<HTMLButtonElement>("#header-menu")!;
-  const headerActions = root.querySelector<HTMLElement>("#header-actions")!;
-  headerMenu.addEventListener("click", () => {
-    const expanded = headerMenu.getAttribute("aria-expanded") === "true";
-    headerMenu.setAttribute("aria-expanded", String(!expanded));
-  });
-  headerActions.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented || !headerMenu.getClientRects().length)
-      return;
-    headerMenu.setAttribute("aria-expanded", "false");
-    headerMenu.focus();
-  });
-
   return {
     setAnimationMode(active: boolean) {
       pulseTab.hidden = !active;

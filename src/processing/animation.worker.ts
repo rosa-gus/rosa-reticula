@@ -1,10 +1,11 @@
 import { AppError, type ErrorCode } from "../core/errors.ts";
 import { MAX_OUTPUT_PIXELS } from "../core/image-limits.ts";
 import { animationPlan, illuminate, createLightField, validatePulse, type PulseSettings } from "../core/pulse.ts";
-import { tonalBase, screenGray, duotone } from "../core/pipeline.ts";
+import { tonalBase, screenGray, colorize } from "../core/pipeline.ts";
 import type { Frame, Parameters } from "../core/types.ts";
 import { validateParameters } from "../profiles/schema.ts";
 import { GifEncoder } from "./gif.ts";
+import { gifColorPalette } from "./gif-palette.ts";
 import { mp4RateControl } from "./mp4.ts";
 
 export interface AnimationRequest {
@@ -48,10 +49,20 @@ async function encodeAnimation(data: AnimationRequest, progress: (value: number)
     return screenGray(illuminate(base, field(seconds, loopDuration), pulse, seconds), width, height, p);
   };
   if (format === "gif") {
-    const encoder = new GifEncoder(width, height, p.shadow, p.highlight);
+    function* colorSamples() {
+      const samples = Math.min(4, plan.frames);
+      for (let i = 0; i < samples; i++) {
+        yield colorize(render(Math.floor(i * plan.frames / samples)), frame, p).rgba;
+      }
+    }
+    const colors = p.preserveColors ? gifColorPalette(colorSamples()) : undefined;
+    const encoder = colors
+      ? new GifEncoder(width, height, colors.palette)
+      : new GifEncoder(width, height, p.shadow, p.highlight);
     for (let i = 0; i < plan.frames; i++) {
       const delay = Math.round((i + 1) * plan.frameDuration * 100) - Math.round(i * plan.frameDuration * 100);
-      encoder.writeFrame(render(i).gray, delay);
+      const gray = render(i);
+      encoder.writeFrame(colors ? colors.indexFrame(colorize(gray, frame, p).rgba) : gray.gray, delay);
       progress(Math.round((i + 1) / plan.frames * 100));
     }
     return { buffer: encoder.finish(), mime: "image/gif" };
@@ -83,7 +94,7 @@ async function encodeAnimation(data: AnimationRequest, progress: (value: number)
     ctx.fillStyle = p.background;
     ctx.fillRect(0, 0, videoWidth, videoHeight);
     for (let i = 0; i < plan.frames; i++) {
-      const rendered = duotone(render(i), p.shadow, p.highlight);
+      const rendered = colorize(render(i), frame, p);
       ctx.putImageData(new ImageData(new Uint8ClampedArray(rendered.rgba), width, height), 0, 0);
       await source.add(i * plan.frameDuration, plan.frameDuration);
       progress(Math.round((i + 1) / plan.frames * 100));

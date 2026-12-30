@@ -4,8 +4,8 @@
 
 | Locale | UI coverage |
 | --- | ---: |
-| pt-BR | 100% (221/221) |
-| en-US | 100% (221/221) |
+| pt-BR | 100% (237/237) |
+| en-US | 100% (237/237) |
 
 <!-- translation-coverage:end -->
 

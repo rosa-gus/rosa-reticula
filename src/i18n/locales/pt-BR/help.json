@@ -1,7 +1,9 @@
 {
   "help": {
     "blur": "Ajuda: Raio da proteção",
+    "cellSize": "Ajuda: Tamanho da célula",
     "contrast": "Ajuda: Contraste",
+    "dither-method": "Ajuda: Método de dithering",
     "duotone": "Ajuda: Duotone",
     "pairs": "Ajuda: Assinatura de pares",
     "protection": "Ajuda: Preservar detalhes",

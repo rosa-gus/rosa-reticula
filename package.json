@@ -1,6 +1,6 @@
 {
   "name": "rosa-reticula",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "A browser-local workbench for Rosa Reticula: Bayer-inspired ordered dithering, selective screening, and duotone.",
   "license": "GPL-3.0",

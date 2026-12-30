@@ -18,7 +18,7 @@ export function mountTheme(button: HTMLButtonElement): () => void {
     const label = t(theme === "dark" ? "theme.dark" : "workbench.light");
     const action = t(theme === "dark" ? "workbench.activateLight" : "theme.activateDark");
     document.documentElement.dataset.theme = theme;
-    button.textContent = `[${label}]`;
+    button.textContent = label;
     button.setAttribute("aria-label", `${label}. ${action}`);
     document
       .querySelector<HTMLMetaElement>('meta[name="theme-color"]')

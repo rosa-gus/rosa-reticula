@@ -3,7 +3,7 @@ import { MAX_OUTPUT_PIXELS } from "../core/image-limits.ts";
 import { AppError } from "../core/errors.ts";
 import type { Frame, GrayFrame } from "../core/types.ts";
 import type { ProcessRequest, ProcessResponse } from "./protocol.ts";
-import { duotone, screenGray, tonalBase } from "../core/pipeline.ts";
+import { colorize, screenGray, tonalBase } from "../core/pipeline.ts";
 import { validateParameters } from "../profiles/schema.ts";
 
 const scope = self as unknown as {
@@ -66,6 +66,9 @@ scope.onmessage = ({ data }) => {
       toneKey,
       p.palette,
       p.screen,
+      p.ditherMethod,
+      p.ditherMethod === "bayer" ? p.bayerSize : undefined,
+      p.cellSize,
       p.pairs,
       p.protection,
       p.blur,
@@ -76,7 +79,7 @@ scope.onmessage = ({ data }) => {
       treated = screenGray(screeningBase, source.width, source.height, p);
       screenKey = nextScreenKey;
     }
-    const frame = duotone(treated, p.shadow, p.highlight);
+    const frame = colorize(treated, source, p);
     scope.postMessage(
       {
         type: "result",

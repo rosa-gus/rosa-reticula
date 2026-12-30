@@ -2,8 +2,13 @@
 export type MessageParameters = {
   "common.language": never;
   "common.select": never;
+  "controls.bayerSize": never;
+  "controls.blueNoise": never;
   "controls.blur": never;
+  "controls.cellSize": never;
   "controls.contrast": never;
+  "controls.ditherMethod": never;
+  "controls.dot": never;
   "controls.duotone": never;
   "controls.pairs": never;
   "controls.protection": never;
@@ -27,19 +32,23 @@ export type MessageParameters = {
   "errors.profileName": never;
   "errors.profileSave": never;
   "errors.pulseSettings": never;
+  "errors.recipeBayerSize": never;
   "errors.recipeBlur": never;
+  "errors.recipeCellSize": never;
   "errors.recipeColor": never;
   "errors.recipeContrast": never;
   "errors.recipeCurve": never;
   "errors.recipeCurveAxis": never;
   "errors.recipeCurveEnds": never;
   "errors.recipeCurvePoint": never;
+  "errors.recipeDitherMethod": never;
   "errors.recipeJson": never;
   "errors.recipeObject": never;
   "errors.recipeOrder": never;
   "errors.recipePairs": never;
   "errors.recipePalette": never;
   "errors.recipePaletteEnds": never;
+  "errors.recipePreserveColors": never;
   "errors.recipeProfile": never;
   "errors.recipeProfileVersion": never;
   "errors.recipeProtection": never;
@@ -61,7 +70,9 @@ export type MessageParameters = {
   "errors.workerRestart": never;
   "errors.workerStopped": never;
   "explanations.blur": never;
+  "explanations.cellSize": never;
   "explanations.contrast": never;
+  "explanations.dither-method": never;
   "explanations.duotone": never;
   "explanations.pairs": never;
   "explanations.protection": never;
@@ -69,7 +80,9 @@ export type MessageParameters = {
   "explanations.pulse-intensity": never;
   "explanations.screen": never;
   "help.blur": never;
+  "help.cellSize": never;
   "help.contrast": never;
+  "help.dither-method": never;
   "help.duotone": never;
   "help.pairs": never;
   "help.protection": never;
@@ -190,6 +203,8 @@ export type MessageParameters = {
   "workbench.originalImage": never;
   "workbench.output": never;
   "workbench.pairsGrid": never;
+  "workbench.preferences": never;
+  "workbench.preserveColors": never;
   "workbench.preview": never;
   "workbench.profile": never;
   "workbench.profilePlaceholder": never;
@@ -213,6 +228,7 @@ export type MessageParameters = {
   "workbench.split": never;
   "workbench.splitHelp": never;
   "workbench.swap": never;
+  "workbench.theme": never;
   "workbench.title": never;
   "workbench.tone": never;
   "workbench.treated": never;

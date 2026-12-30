@@ -1,7 +1,12 @@
 {
   "controls": {
+    "bayerSize": "Matriz Bayer",
+    "blueNoise": "Ruído azul",
     "blur": "Raio da proteção",
+    "cellSize": "Tamanho da célula",
     "contrast": "Contraste",
+    "ditherMethod": "Método de dithering",
+    "dot": "Pontos",
     "duotone": "Duotone",
     "pairs": "Assinatura de pares",
     "protection": "Preservar detalhes",

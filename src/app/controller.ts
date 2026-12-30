@@ -43,6 +43,12 @@ export function mount(root: HTMLElement): void {
     status = el("status");
   const formatSelect = el<HTMLSelectElement>("export-format");
   const formatMenu = mountSelect(formatSelect);
+  const preserveColors = el<HTMLInputElement>("preserve-colors"),
+    duotoneControls = [
+      el<HTMLInputElement>("shadow"),
+      el<HTMLInputElement>("highlight"),
+      el<HTMLButtonElement>("swap-colors"),
+    ];
   let exporting = false;
   const selectedFormat = (): ExportFormat =>
     formatSelect.value === "webp" ? "webp" : "png";
@@ -54,8 +60,13 @@ export function mount(root: HTMLElement): void {
     refreshOutput();
   };
   formatSelect.addEventListener("change", refreshExport);
-  const profileSelect = el<HTMLSelectElement>("profile");
+  const profileSelect = el<HTMLSelectElement>("profile"),
+    ditherSelect = el<HTMLSelectElement>("dither-method"),
+    bayerSizeSelect = el<HTMLSelectElement>("bayer-size"),
+    bayerSizeControl = el("bayer-size-control");
   const profileMenu = mountSelect(profileSelect),
+    ditherMenu = mountSelect(ditherSelect),
+    bayerSizeMenu = mountSelect(bayerSizeSelect),
     curveMenu = mountSelect(el<HTMLSelectElement>("curve"));
   let recipes = profiles.map(copyRecipe),
     baseline = copyRecipe(profiles[0]),
@@ -77,6 +88,7 @@ export function mount(root: HTMLElement): void {
   const setMetadata = (
     target: HTMLElement,
     parts: (string | HTMLElement)[],
+    outlined = false,
   ) => {
     target.replaceChildren(
       ...parts.flatMap((part, index) => {
@@ -84,7 +96,7 @@ export function mount(root: HTMLElement): void {
           typeof part === "string" ? document.createTextNode(part) : part;
         if (!index) return [content];
         const separator = document.createElement("span");
-        separator.className = "metadata-separator";
+        separator.className = outlined ? "inline-divider inline-divider--outlined" : "inline-divider";
         separator.setAttribute("aria-hidden", "true");
         return [
           document.createTextNode(" "),
@@ -158,7 +170,10 @@ export function mount(root: HTMLElement): void {
         value = recipe.parameters[key];
       input.value = String(value);
       const output = root.querySelector<HTMLOutputElement>(`#${key}-value`);
-      if (output)
+      if (!output) continue;
+      if (key === "cellSize") {
+        output.textContent = `${formatNumber(recipe.parameters.cellSize)} px`;
+      } else {
         output.textContent =
           typeof value === "number"
             ? formatNumber(value, {
@@ -166,7 +181,15 @@ export function mount(root: HTMLElement): void {
                 maximumFractionDigits: 2,
               })
             : String(value).toUpperCase();
+      }
     }
+    ditherSelect.value = recipe.parameters.ditherMethod;
+    ditherMenu.sync();
+    bayerSizeControl.hidden = recipe.parameters.ditherMethod !== "bayer";
+    bayerSizeSelect.value = String(recipe.parameters.bayerSize);
+    bayerSizeMenu.sync();
+    preserveColors.checked = recipe.parameters.preserveColors;
+    for (const control of duotoneControls) control.disabled = preserveColors.checked;
     el<HTMLInputElement>("width").value = String(recipe.parameters.width);
     for (const key of ["palette", "shadows", "signature"] as const)
       el<HTMLInputElement>(key).value = recipe.parameters[key].join(", ");
@@ -338,7 +361,7 @@ export function mount(root: HTMLElement): void {
         author.target = "_blank";
         author.rel = "noopener noreferrer";
         author.title = `${example.author} / ${example.license.name} / ${example.license.url}`;
-        setMetadata(el("file-detail"), [dimensions, author]);
+        setMetadata(el("file-detail"), [dimensions, author], true);
       };
       refreshSource();
       exampleSelect.value = example?.file ?? "";
@@ -407,6 +430,15 @@ export function mount(root: HTMLElement): void {
       }),
     );
   }
+  ditherSelect.addEventListener("change", () =>
+    change({ ditherMethod: ditherSelect.value as Parameters["ditherMethod"] }),
+  );
+  bayerSizeSelect.addEventListener("change", () =>
+    change({ bayerSize: Number(bayerSizeSelect.value) as Parameters["bayerSize"] }),
+  );
+  preserveColors.addEventListener("change", () =>
+    change({ preserveColors: preserveColors.checked }),
+  );
   el<HTMLInputElement>("width").addEventListener("change", (e) =>
     change({ width: Number((e.target as HTMLInputElement).value) }),
   );
@@ -766,6 +798,8 @@ export function mount(root: HTMLElement): void {
       clearTimeout(timer);
       disposeTooltips();
       profileMenu.dispose();
+      ditherMenu.dispose();
+      bayerSizeMenu.dispose();
       curveMenu.dispose();
       formatMenu.dispose();
       disposeTheme();

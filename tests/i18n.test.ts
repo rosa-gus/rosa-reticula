@@ -34,7 +34,7 @@ test('committed catalogs have complete own coverage and compatible contracts', (
 test('per-message fallback preserves selected number formatting and message plural rules', () => {
   const translate = createTranslator({ workbench: { title: 'Título', open: ' ' } }, defaultMessages, 'pt-BR')
   assert.equal(translate('workbench.title'), 'Título')
-  assert.equal(translate('workbench.open'), '[Open image]')
+  assert.equal(translate('workbench.open'), 'Open image')
   // Portuguese treats 0 as one; the fallback message must use English's other.
   assert.equal(translate('profiles.levels', { count: 0 }), '0 levels')
   assert.equal(translate('profiles.levels', { count: 1234 }), '1.234 levels')
@@ -71,7 +71,7 @@ test('locale changes persist only when requested, update the URL, and preserve p
   try {
     await setLocale('pt-BR', { persist: false, updateUrl: false })
     assert.equal(locale, 'pt-BR')
-    assert.equal(t('workbench.open'), '[Abrir imagem]')
+    assert.equal(t('workbench.open'), 'Abrir imagem')
     assert.equal(t('profiles.levels', { count: 1 }), '1 nível')
     assert.equal(formatNumber(1.1, { minimumFractionDigits: 2 }), '1,10')
     assert.deepEqual(writes, [])
