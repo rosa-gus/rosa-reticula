@@ -1,18 +1,22 @@
-"""rosa-reticula 0.1.0: Bayer-inspired tonal screening and grayscale transport.
+"""Rosa Retícula: Bayer-inspired tonal screening and grayscale transport.
 
-Public image API: treat_gray(image, width=1200), then duotone(gray) for a
+Public image API: treat_gray(image, width=1200, pairs=0.85), then duotone(gray) for a
 black/pink PNG. Videos transport the treated gray values and apply the same
 sRGB color mapping at display time.
 """
 
 from bisect import bisect_right
 from functools import lru_cache
+from math import floor
 from PIL import Image, ImageChops, ImageColor, ImageEnhance, ImageFilter, ImageOps
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["__version__", "treat_gray", "duotone"]
 
 BAYER_4 = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+ORIGINAL_PAIR_STRENGTH = 0.85
+ORIGINAL_PAIR_COUNT = 4
+MAX_PAIR_COUNT = 16
 
 
 CURVE = ((0, 0), (0.015, 0.008), (0.04, 0.028), (0.10, 0.095),
@@ -101,20 +105,21 @@ def shadow_gray(base: Image.Image) -> Image.Image:
     return Image.composite(screened, base, shadow_weight(base))
 
 
-def pair_screen() -> tuple[tuple[int, ...], ...]:
-    """16x16 permutation with sparse local exchanges in a Bayer scaffold.
+@lru_cache(maxsize=MAX_PAIR_COUNT - ORIGINAL_PAIR_COUNT + 1)
+def pair_screen(pair_count: int = ORIGINAL_PAIR_COUNT) -> tuple[tuple[int, ...], ...]:
+    """16x16 permutation with local exchanges in a Bayer scaffold.
 
-    Only four of sixteen 4x4 cells exchange two threshold positions. An early
-    mark moves next to a seed, horizontally or vertically. The other twelve
-    cells retain Bayer geometry. Ties within each Bayer rank activate in a
-    dispersed order, avoiding wholesale synchronized changes of density.
+    The original uses four exchanges across sixteen 4x4 cells. Each exchange
+    moves an early mark next to a seed. Additional groups rotate the offsets
+    to disperse horizontal and vertical pairs.
     """
     cells = [[list(row) for row in BAYER_4] for _ in range(16)]
     for cy in range(4):
         for cx in range(4):
-            if BAYER_4[cy][cx] < 4:
-                # Four separated interventions, two horizontal and two vertical.
-                dx, dy = ((1, 0), (0, 1), (3, 0), (0, 3))[BAYER_4[cy][cx]]
+            rank = BAYER_4[cy][cx]
+            if rank < pair_count:
+                direction = (rank + rank // 4) % 4
+                dx, dy = ((1, 0), (0, 1), (3, 0), (0, 3))[direction]
                 cell = cells[cy * 4 + cx]
                 cell[2][2], cell[dy][dx] = cell[dy][dx], cell[2][2]
     ranks = [[0] * 16 for _ in range(16)]
@@ -141,10 +146,11 @@ def pair_tables() -> tuple[bytes, ...]:
     return tuple(tables)
 
 
-def pair_quantized(base: Image.Image, origin: tuple[int, int] = (0, 0)) -> Image.Image:
+def pair_quantized(base: Image.Image, origin: tuple[int, int] = (0, 0),
+                   *, pair_count: int = ORIGINAL_PAIR_COUNT) -> Image.Image:
     if base.mode != "L":
         raise ValueError("Expected an L image")
-    ranks, tables = pair_screen(), pair_tables()
+    ranks, tables = pair_screen(pair_count), pair_tables()
     source = base.tobytes()
     result = bytearray(len(source))
     ox, oy = origin
@@ -156,31 +162,41 @@ def pair_quantized(base: Image.Image, origin: tuple[int, int] = (0, 0)) -> Image
     return Image.frombytes("L", base.size, bytes(result))
 
 
-def signature_weight(base: Image.Image) -> Image.Image:
+def signature_weight(base: Image.Image, pairs: float = ORIGINAL_PAIR_STRENGTH) -> Image.Image:
     # This narrower gate controls only the change of geometry. The broader
     # shadow mask and fine-detail protection still apply.
     return base.point([
-        round(255 * .85 * smoothstep(.035, .08, v / 255)
+        round(255 * pairs * smoothstep(.035, .08, v / 255)
               * (1 - smoothstep(.14, .24, v / 255)))
         for v in range(256)
     ])
 
 
-def pairs_gray(base: Image.Image) -> Image.Image:
+def pairs_gray(base: Image.Image, pairs: float = ORIGINAL_PAIR_STRENGTH) -> Image.Image:
+    density = max(0.0, (pairs - ORIGINAL_PAIR_STRENGTH) / (1 - ORIGINAL_PAIR_STRENGTH))
+    extra_pairs = floor(density * (MAX_PAIR_COUNT - ORIGINAL_PAIR_COUNT) + 0.5)
     reference = shadow_gray(base)
-    paired = Image.composite(pair_quantized(base), base, shadow_weight(base))
-    return Image.composite(paired, reference, signature_weight(base))
+    paired = Image.composite(
+        pair_quantized(base, pair_count=ORIGINAL_PAIR_COUNT + extra_pairs),
+        base,
+        shadow_weight(base),
+    )
+    return Image.composite(paired, reference, signature_weight(base, pairs))
 
 
-def treat_gray(image: Image.Image, width: int = 1200) -> Image.Image:
+def treat_gray(image: Image.Image, width: int = 1200, *,
+               pairs: float = ORIGINAL_PAIR_STRENGTH) -> Image.Image:
     """Orient, resize without upscaling, and apply the versioned tonal screen.
 
     Returns an L image. Composite transparency over black. Process a complete
     frame before cropping so the detail mask keeps its neighborhood context.
+    Pair coverage increases above the original strength of 0.85.
     """
+    if not 0 <= pairs <= 1:
+        raise ValueError("pairs must be between 0 and 1")
     rgb = prepare_source(image, width)
     base = ImageEnhance.Contrast(ImageOps.grayscale(rgb)).enhance(1.1).point(curve_lut())
-    return pairs_gray(base)
+    return pairs_gray(base, pairs)
 
 
 def main() -> None:

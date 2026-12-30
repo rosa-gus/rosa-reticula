@@ -1,7 +1,12 @@
 {
   "controls": {
+    "bayerSize": "Bayer matrix",
+    "blueNoise": "Blue noise",
     "blur": "Protection radius",
+    "cellSize": "Cell size",
     "contrast": "Contrast",
+    "ditherMethod": "Dither method",
+    "dot": "Dots",
     "duotone": "Duotone",
     "pairs": "Pair signature",
     "protection": "Preserve detail",

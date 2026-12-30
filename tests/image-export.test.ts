@@ -6,6 +6,15 @@ import { init as initEncoder } from '@jsquash/webp/encode.js'
 import decode, { init as initDecoder } from '@jsquash/webp/decode.js'
 import { encodeLosslessWebp } from '../src/processing/webp.ts'
 import { imageDimensions } from '../src/browser/image-dimensions.ts'
+import { withAlpha } from '../src/browser/image.ts'
+
+test('transparency is restored without changing processed colors or the source frame', () => {
+  const frame = { width: 3, height: 1, rgba: new Uint8ClampedArray([10, 20, 30, 255, 40, 50, 60, 255, 70, 80, 90, 255]) }
+  const output = withAlpha(frame, new Uint8Array([0, 127, 255]))
+  assert.deepEqual([...output.rgba], [10, 20, 30, 0, 40, 50, 60, 127, 70, 80, 90, 255])
+  assert.deepEqual([...frame.rgba], [10, 20, 30, 255, 40, 50, 60, 255, 70, 80, 90, 255])
+  assert.throws(() => withAlpha(frame, new Uint8Array(2)))
+})
 
 test('lossless WebP round trip preserves every RGBA channel, including dither and transparent pixels', async () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'ImageData')

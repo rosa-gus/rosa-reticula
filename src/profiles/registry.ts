@@ -1,4 +1,5 @@
 import type { Parameters, Recipe } from "../core/types.ts";
+import { DEFAULT_BAYER_SIZE, DEFAULT_CELL_SIZE, ORIGINAL_PAIR_STRENGTH } from "../core/screens.ts";
 
 export const original: Parameters = {
   width: 1200,
@@ -16,11 +17,15 @@ export const original: Parameters = {
   ],
   palette: [0, 0.02, 0.065, 0.16, 0.31, 0.49, 0.68, 0.82, 1],
   screen: 1,
-  pairs: 0.85,
+  ditherMethod: "bayer",
+  bayerSize: DEFAULT_BAYER_SIZE,
+  cellSize: DEFAULT_CELL_SIZE,
+  pairs: ORIGINAL_PAIR_STRENGTH,
   protection: 0.15,
   blur: 1,
   shadows: [0.025, 0.1, 0.32, 0.58],
   signature: [0.035, 0.08, 0.14, 0.24],
+  preserveColors: false,
   shadow: "#000000",
   highlight: "#f29191",
   background: "#000000",

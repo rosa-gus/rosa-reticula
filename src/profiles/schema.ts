@@ -1,5 +1,6 @@
 import type { RecipeErrorCode } from "../core/errors.ts";
 import { AppError } from "../core/errors.ts";
+import { DEFAULT_BAYER_SIZE, DEFAULT_CELL_SIZE, MAX_CELL_SIZE } from "../core/screens.ts";
 import type { Parameters, Recipe } from "../core/types.ts";
 
 const hex = /^#[0-9a-f]{6}$/i;
@@ -46,6 +47,15 @@ export function validateParameters(value: unknown): Parameters {
   const p = object(value);
   const width = number(p.width, 1, 4096, "recipeWidth");
   if (!Number.isInteger(width)) fail("recipeWidthInteger");
+  const ditherMethod = p.ditherMethod === undefined ? "bayer" : p.ditherMethod;
+  if (ditherMethod !== "bayer" && ditherMethod !== "floyd-steinberg" && ditherMethod !== "blue-noise" && ditherMethod !== "dot")
+    fail("recipeDitherMethod");
+  const bayerSize = p.bayerSize === undefined ? DEFAULT_BAYER_SIZE : p.bayerSize;
+  if (bayerSize !== 2 && bayerSize !== 4 && bayerSize !== 8) fail("recipeBayerSize");
+  const cellSize = p.cellSize === undefined
+    ? DEFAULT_CELL_SIZE
+    : number(p.cellSize, 1, MAX_CELL_SIZE, "recipeCellSize");
+  if (!Number.isInteger(cellSize)) fail("recipeCellSize");
   const palette = ordered(p.palette, null, "recipePalette");
   if (palette[0] !== 0 || palette.at(-1) !== 1) fail("recipePaletteEnds");
   if (!Array.isArray(p.curve) || p.curve.length < 2 || p.curve.length > 32)
@@ -67,12 +77,17 @@ export function validateParameters(value: unknown): Parameters {
     if (typeof p[key] !== "string" || !hex.test(p[key])) fail("recipeColor");
     return p[key] as string;
   };
+  const preserveColors = p.preserveColors === undefined ? false : p.preserveColors;
+  if (typeof preserveColors !== "boolean") fail("recipePreserveColors");
   return {
     width,
     contrast: number(p.contrast, 0, 3, "recipeContrast"),
     curve,
     palette,
     screen: number(p.screen, 0, 1, "recipeScreen"),
+    ditherMethod,
+    bayerSize,
+    cellSize,
     pairs: number(p.pairs, 0, 1, "recipePairs"),
     protection: number(p.protection, 0, 1, "recipeProtection"),
     blur: number(p.blur, 0, 5, "recipeBlur"),
@@ -88,6 +103,7 @@ export function validateParameters(value: unknown): Parameters {
       number,
       number,
     ],
+    preserveColors,
     shadow: color("shadow"),
     highlight: color("highlight"),
     background: color("background"),

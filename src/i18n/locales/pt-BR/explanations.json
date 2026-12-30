@@ -1,9 +1,11 @@
 {
   "explanations": {
     "blur": "Define, em pixels da imagem processada, o raio usado para identificar variações locais de tom na proteção de detalhes. Atua junto de Preservar detalhes; não desfoca diretamente a imagem final.",
+    "cellSize": "Define o lado da célula em pixels. Em Pontos, a distância entre centros é quatro vezes esse valor. Em Bayer, combine com Matriz Bayer nos ajustes avançados. Em Floyd–Steinberg, a escala se aplica apenas aos pares.",
     "contrast": "Ajusta a diferença entre claros e escuros antes da retícula. Valores maiores separam mais os tons; valores menores aproximam claros e escuros.",
-    "duotone": "Mapeia os tons entre duas cores: Sombra nos mais escuros e Luz nos mais claros. Os tons intermediários misturam as duas. Inverter troca essas cores.",
-    "pairs": "Mistura a matriz Bayer 4×4 com o padrão de pares 16×16 da técnica Rosa. Valores maiores dão mais presença à assinatura de pares na faixa tonal definida pelo perfil. Em 0, permanece a matriz Bayer.",
+    "dither-method": "Escolhe a textura de base da retícula. Bayer usa uma grade regular, Floyd–Steinberg distribui o erro entre pixels vizinhos e Ruído azul usa uma máscara de pontos dispersos. Pontos usa círculos que crescem conforme o tom.",
+    "duotone": "Mapeia os tons entre duas cores: Sombra nos mais escuros e Luz nos mais claros. Inverter troca essas cores. Com Preservar cores da imagem, o tratamento atua sobre a luminosidade e recupera a cor da imagem original.",
+    "pairs": "Mistura o padrão de pares 16×16 da técnica Rosa à textura do método escolhido, dentro da faixa tonal do perfil. Em 0, aparece apenas a textura de base. Acima de 0,85, os pares também ficam mais densos.",
     "protection": "Reduz a retícula nas regiões com variações locais de tom, ajudando a preservar contornos e texturas. Valores maiores preservam mais a base tonal nessas regiões.",
     "pulse-frequency": "Define quantos ciclos de pulsação ocorrem por segundo. Em 0,50 Hz, cada ciclo dura 2 segundos. Com o mesmo número de ciclos, aumentar a frequência encurta a animação.",
     "pulse-intensity": "Controla quanto a pulsação clareia ou escurece as áreas afetadas. Em 0%, o efeito desaparece. Valores maiores tornam a mudança mais visível.",

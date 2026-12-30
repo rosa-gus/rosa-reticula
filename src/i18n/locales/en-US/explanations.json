@@ -1,9 +1,11 @@
 {
   "explanations": {
     "blur": "Sets the radius, in processed-image pixels, used to detect local tonal variation for detail protection. Works with Preserve detail; does not directly blur the final image.",
+    "cellSize": "Sets the cell’s side length in pixels. In Dots, the spacing between centers is four times this value. In Bayer mode, combine it with Bayer matrix in advanced settings. In Floyd–Steinberg, cell size applies only to the pairs.",
     "contrast": "Adjusts the difference between light and dark before screening. Higher values separate tones more; lower values bring them closer together.",
-    "duotone": "Maps tones between two colors: Shadow for the darkest and Highlight for the lightest. Intermediate tones blend both. Swap exchanges these colors.",
-    "pairs": "Blends the 4×4 Bayer matrix with the 16×16 pair pattern of the Rosa technique. Higher values emphasize the pair signature within the tonal range defined by the profile. At 0, only the Bayer matrix remains.",
+    "dither-method": "Selects the base dither texture. Bayer uses a regular grid, Floyd–Steinberg distributes error among neighboring pixels, and blue noise uses a mask of dispersed dots. Dots uses circles that grow with the tone.",
+    "duotone": "Maps tones between two colors: Shadow for the darkest and Highlight for the lightest. Swap exchanges these colors. Preserve image colors applies the treatment to luma and restores color from the source image.",
+    "pairs": "Blends the Rosa technique’s 16×16 pair pattern into the selected dither texture within the profile’s tonal range. At 0, only the base texture appears. Above 0.85, the pairs also become denser.",
     "protection": "Reduces screening in areas with local tonal variation, helping preserve edges and textures. Higher values preserve more of the tonal base in these areas.",
     "pulse-frequency": "Sets how many pulsation cycles occur per second. At 0.50 Hz, each cycle lasts 2 seconds. With the same number of cycles, increasing frequency shortens the animation.",
     "pulse-intensity": "Controls how much pulsation brightens or darkens the affected areas. At 0%, the effect disappears. Higher values make the change more visible.",

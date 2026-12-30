@@ -4,6 +4,8 @@
 
 A browser-based image and animation workbench for Rosa Retícula: Bayer-inspired ordered dithering, selective screening, and duotone mapping. Adjust treatment parameters, save profiles and JSON recipes, and export PNG, lossless WebP, GIF, or MP4. All processing runs locally in your browser.
 
+Choose a base dither in **Treatment**. Bayer 4×4 is the original base, Floyd–Steinberg diffuses quantization error, blue noise uses a fixed 32×32 threshold mask, and Dots uses circles that grow with the tone.
+
 Lossless WebP export uses a locally bundled WebAssembly encoder in a dedicated Worker, loaded only when exporting WebP. It preserves the processed raster pixel for pixel without uploading images.
 
 ## Animation

@@ -50,6 +50,28 @@ export function prepare(bitmap: ImageBitmap, p: Parameters): Frame {
   canvas.height = 0;
   return { width, height, rgba };
 }
+export function prepareAlpha(bitmap: ImageBitmap, width: number, height: number): Uint8Array {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) throw new AppError("canvasBrowser");
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(bitmap, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const alpha = new Uint8Array(width * height);
+  for (let i = 0; i < alpha.length; i++) alpha[i] = pixels[i * 4 + 3];
+  canvas.width = 0;
+  canvas.height = 0;
+  return alpha;
+}
+export function withAlpha(frame: Frame, alpha: Uint8Array): Frame {
+  if (alpha.length !== frame.width * frame.height) throw new AppError("dimensions");
+  const rgba = frame.rgba.slice();
+  for (let i = 0; i < alpha.length; i++) rgba[i * 4 + 3] = alpha[i];
+  return { width: frame.width, height: frame.height, rgba };
+}
 export function paint(canvas: HTMLCanvasElement, frame: Frame): void {
   canvas.width = frame.width;
   canvas.height = frame.height;

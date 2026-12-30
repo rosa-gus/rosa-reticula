@@ -2,33 +2,7 @@
 <header class="masthead">
   <div class="header-identity">
     <img class="brand-mark" data-brand-image width="32" height="32" alt="">
-    <span class="brand-copy">
-      <span class="wordmark">Rosa Retícula</span>
-      <span class="brand-detail">
-        <span class="brand-label">workbench</span>
-        <span class="metadata-separator" aria-hidden="true"></span>
-        <span class="brand-version"></span>
-      </span>
-    </span>
-  </div>
-  <button id="header-menu" class="header-menu" type="button" aria-controls="header-actions" aria-expanded="false" data-i18n="workbench.menu"></button>
-  <div id="header-actions" class="header-actions">
-    <div class="language-control">
-      <label for="language" class="sr-only">
-        <span data-i18n="common.language"></span>
-      </label>
-      <select id="language" aria-label="" data-i18n-aria-label="common.language"></select>
-    </div>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="">
-      [<span data-i18n="theme.dark"></span>]
-    </button>
-    <details class="about-menu">
-      <summary data-i18n="workbench.about"></summary>
-      <div class="about-content">
-        <p class="workbench-description" data-i18n="workbench.description"></p>
-        <p class="meta" data-i18n="workbench.local"></p>
-      </div>
-    </details>
+    <span class="wordmark">Rosa Retícula</span>
   </div>
 </header>
 <main>
@@ -51,8 +25,8 @@
         <span class="meta metadata" id="file-detail"></span>
       </div>
       <div class="segmented media-tabs view-control" role="tablist" data-i18n-aria-label="video.mode">
-        <button id="mode-image" type="button" role="tab" aria-selected="true" aria-controls="editor-panel" data-mode="image" tabindex="0">[<span data-i18n="video.image"></span>]</button>
-        <button id="mode-video" type="button" role="tab" aria-selected="false" aria-controls="editor-panel" data-mode="video" tabindex="-1">[<span data-i18n="video.video"></span>]</button>
+        <button id="mode-image" type="button" role="tab" aria-selected="true" aria-controls="editor-panel" data-mode="image" tabindex="0"><span data-i18n="video.image"></span></button>
+        <button id="mode-video" type="button" role="tab" aria-selected="false" aria-controls="editor-panel" data-mode="video" tabindex="-1"><span data-i18n="video.video"></span></button>
       </div>
     </div>
     <section id="editor-panel" role="tabpanel" aria-labelledby="mode-image" class="workbench">
@@ -61,13 +35,13 @@
         <div class="preview-toolbar">
           <div class="segmented view-control" role="group" aria-label="" data-i18n-aria-label="workbench.view">
             <button data-view="result" aria-pressed="true">
-              [<span data-i18n="workbench.treated"></span>]
+              <span data-i18n="workbench.treated"></span>
             </button>
             <button data-view="original" aria-pressed="false">
-              [<span data-i18n="workbench.original"></span>]
+              <span data-i18n="workbench.original"></span>
             </button>
             <button data-view="split" aria-pressed="false">
-              [<span data-i18n="workbench.compare"></span>]
+              <span data-i18n="workbench.compare"></span>
             </button>
           </div>
         </div>
@@ -76,8 +50,8 @@
             <canvas id="result-canvas" aria-label="" data-i18n-aria-label="workbench.treatedImage"></canvas>
             <div id="light-overlay" class="light-overlay" hidden>
               <div id="light-ring" class="light-ring"></div>
-              <button id="light-position" class="light-handle" data-i18n-aria-label="video.position" aria-describedby="light-help" type="button">[+]</button>
-              <button id="light-radius" class="light-handle radius-handle" data-i18n-aria-label="video.radiusHandle" type="button">[&lt;&gt;]</button>
+              <button id="light-position" class="light-handle" data-i18n-aria-label="video.position" aria-describedby="light-help" type="button">+</button>
+              <button id="light-radius" class="light-handle radius-handle" data-i18n-aria-label="video.radiusHandle" type="button">&lt; &gt;</button>
             </div>
             <div id="original-layer" class="original-layer">
               <canvas id="original-canvas" aria-label="" data-i18n-aria-label="workbench.originalImage"></canvas>
@@ -101,14 +75,13 @@
               data-i18n-title="workbench.splitHelp"
               hidden
             >
-              <span aria-hidden="true">&lt;|&gt;</span>
+              <span class="split-handle" aria-hidden="true"></span>
             </div>
-          </div>
-          <div class="drop-overlay">
-            <span>
+            <div class="drop-overlay">
+              <div class="preview-letters" aria-hidden="true"></div>
               <span data-i18n="workbench.drop"></span>
-            </span>
-            <span class="meta">PNG / JPEG / WebP</span>
+              <span class="meta">PNG / JPEG / WebP</span>
+            </div>
           </div>
         </div>
         <div id="playback" class="playback" hidden>
@@ -125,24 +98,25 @@
             <button id="fit" aria-pressed="true">
               <span data-i18n="workbench.fit"></span>
             </button>
-            <button id="actual" aria-pressed="false">[1:1]</button>
+            <button id="actual" aria-pressed="false">1:1</button>
           </div>
         </div>
       </section>
       <aside class="settings" aria-labelledby="settings-title">
         <h2 id="settings-title" class="sr-only" data-i18n="workbench.settings"></h2>
         <div class="segmented settings-tabs" role="tablist" aria-labelledby="settings-title">
-          <button id="tab-treatment" type="button" role="tab" aria-selected="true" aria-controls="treatment-settings">[<span data-i18n="workbench.treatment"></span>]</button>
-          <button id="tab-pulse" type="button" role="tab" aria-selected="false" aria-controls="pulse-controls" tabindex="-1" hidden>[<span data-i18n="video.effect"></span>]</button>
-          <button id="tab-output" type="button" role="tab" aria-selected="false" aria-controls="output-settings" tabindex="-1">[<span data-i18n="workbench.output"></span>]</button>
+          <button id="tab-treatment" type="button" role="tab" aria-selected="true" aria-controls="treatment-settings"><span data-i18n="workbench.treatment"></span></button>
+          <button id="tab-pulse" type="button" role="tab" aria-selected="false" aria-controls="pulse-controls" tabindex="-1" hidden><span data-i18n="video.video"></span></button>
+          <button id="tab-output" type="button" role="tab" aria-selected="false" aria-controls="output-settings" tabindex="-1"><span data-i18n="workbench.output"></span></button>
+          <button id="tab-recipes" type="button" role="tab" aria-selected="false" aria-controls="recipe-settings" tabindex="-1"><span data-i18n="workbench.recipes"></span></button>
+          <button id="tab-preferences" type="button" role="tab" aria-selected="false" aria-controls="preferences-settings" tabindex="-1"><span data-i18n="workbench.preferences"></span></button>
+          <button id="tab-about" type="button" role="tab" aria-selected="false" aria-controls="about-settings" tabindex="-1"><span data-i18n="workbench.about"></span></button>
         </div>
-        <div class="settings-content">
+        <div class="settings-content" role="region" aria-labelledby="settings-title" tabindex="0">
           <div id="treatment-settings" role="tabpanel" aria-labelledby="tab-treatment">
-            <section class="setting-section profile-section">
-              <div class="profile-heading">
-                <label for="profile">
-                  <span data-i18n="workbench.profile"></span>
-                </label>
+            <section class="setting-section profile-section" aria-labelledby="profile-title">
+              <div class="subsection-heading">
+                <h2 id="profile-title"><label for="profile" data-i18n="workbench.profile"></label></h2>
                 <button
                   id="modified"
                   class="meta is-modified"
@@ -159,7 +133,7 @@
               <select id="profile" aria-describedby="profile-description"></select>
               <p id="profile-description" class="field-note metadata">
                 Bayer 4×4
-                <span class="metadata-separator" aria-hidden="true"></span>
+                <span class="inline-divider" aria-hidden="true"></span>
                 <span data-i18n="workbench.pairsGrid"></span>
                 <br>
                 <span data-i18n="workbench.nineLevels"></span>
@@ -169,7 +143,23 @@
               <h2 class="section-label">
                 <span data-i18n="workbench.tone"></span>
               </h2>
-              <div class="sliders" id="tone-controls"></div>
+              <div class="sliders" id="tone-controls">
+                <div id="contrast-control"></div>
+                <section class="sliders dither-settings" id="dither-controls" aria-labelledby="dither-heading">
+                  <div>
+                    <div class="subsection-heading">
+                      <h3 id="dither-heading"><label for="dither-method" data-i18n="controls.ditherMethod"></label></h3>
+                      <span data-help="dither-method"></span>
+                    </div>
+                    <select id="dither-method" aria-describedby="dither-method-help">
+                      <option value="bayer">Ordered Bayer</option>
+                      <option value="floyd-steinberg">Floyd–Steinberg</option>
+                      <option value="blue-noise" data-i18n="controls.blueNoise"></option>
+                      <option value="dot" data-i18n="controls.dot"></option>
+                    </select>
+                  </div>
+                </section>
+              </div>
             </section>
             <section class="setting-section">
               <div class="section-heading">
@@ -183,6 +173,11 @@
                   <span data-i18n="workbench.swap"></span>
                 </button>
               </div>
+              <label class="preserve-colors" for="preserve-colors">
+                <input id="preserve-colors" class="sr-only" type="checkbox">
+                <span class="checkbox-mark" aria-hidden="true">[<span class="checkbox-symbol">X</span>]</span>
+                <span data-i18n="workbench.preserveColors"></span>
+              </label>
               <div
                 class="colors"
                 role="group"
@@ -224,11 +219,21 @@
                 <span data-i18n="workbench.advanced"></span>
               </summary>
               <div class="advanced-content">
+                <div id="bayer-size-control">
+                  <div class="subsection-heading">
+                    <h3><label for="bayer-size" data-i18n="controls.bayerSize"></label></h3>
+                  </div>
+                  <select id="bayer-size">
+                    <option value="2">2×2</option>
+                    <option value="4" selected>4×4</option>
+                    <option value="8">8×8</option>
+                  </select>
+                </div>
                 <div id="blur-control"></div>
-                <div class="stacked">
-                  <label for="curve">
-                    <span data-i18n="workbench.curve"></span>
-                  </label>
+                <div>
+                  <div class="subsection-heading">
+                    <h3><label for="curve" data-i18n="workbench.curve"></label></h3>
+                  </div>
                   <select id="curve">
                     <option value="original" data-i18n="workbench.rosaOriginal"></option>
                     <option value="linear" data-i18n="workbench.linear"></option>
@@ -259,11 +264,11 @@
                 </label>
               </div>
             </details>
-            <details class="setting-section recipes">
-              <summary>
-                <span class="disclosure-mark" aria-hidden="true"></span>
-                <span data-i18n="workbench.recipes"></span>
-              </summary>
+            <button id="reset" class="text-button">
+              <span data-i18n="workbench.reset"></span>
+            </button>
+          </div>
+            <section id="recipe-settings" class="setting-section recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden>
               <div class="advanced-content">
                 <label class="stacked" for="profile-name">
                   <span data-i18n="workbench.saveAs"></span>
@@ -292,29 +297,29 @@
                 </p>
                 <p id="animation-recipe-note" class="field-note" data-i18n="video.recipeNote" hidden></p>
               </div>
-            </details>
-            <button id="reset" class="text-button">
-              <span data-i18n="workbench.reset"></span>
-            </button>
-          </div>
+            </section>
           <section id="pulse-controls" role="tabpanel" aria-labelledby="tab-pulse" hidden>
-            <div class="stacked">
-              <label for="pulse-model" data-i18n="video.model"></label>
+            <section aria-labelledby="pulse-model-heading">
+              <div class="subsection-heading">
+                <h2 id="pulse-model-heading"><label for="pulse-model" data-i18n="video.model"></label></h2>
+              </div>
               <select id="pulse-model">
                 <option value="organic" selected data-i18n="video.organic"></option>
                 <option value="point" data-i18n="video.point"></option>
               </select>
-            </div>
-            <p class="field-note" data-light-model="organic" data-i18n="video.organicHelp"></p>
+              <p class="field-note" data-light-model="organic" data-i18n="video.organicHelp"></p>
+            </section>
             <div class="sliders" id="pulse-sliders"></div>
-            <div class="stacked pulse-curve">
-              <label for="pulse-curve" data-i18n="video.curve"></label>
+            <section class="pulse-curve" aria-labelledby="pulse-curve-heading">
+              <div class="subsection-heading">
+                <h2 id="pulse-curve-heading"><label for="pulse-curve" data-i18n="video.curve"></label></h2>
+              </div>
               <select id="pulse-curve">
                 <option value="breath" data-i18n="video.breath"></option>
                 <option value="beat" data-i18n="video.beat"></option>
                 <option value="triangle" data-i18n="video.triangle"></option>
               </select>
-            </div>
+            </section>
             <details class="pulse-advanced" data-light-model="organic">
               <summary><span class="disclosure-mark" aria-hidden="true"></span><span data-i18n="video.movement"></span></summary>
               <div class="advanced-content sliders" id="pulse-movement-controls"></div>
@@ -347,24 +352,30 @@
             <p id="light-help" data-light-model="point" hidden class="field-note" data-i18n="video.positionHelp"></p>
           </section>
           <section id="output-settings" class="output-settings" role="tabpanel" aria-labelledby="tab-output" hidden>
-            <div id="image-format-row" class="output-format">
-              <label for="export-format">
-                <span data-i18n="workbench.format"></span>
-              </label>
+            <section id="image-format-row" class="output-format-section" aria-labelledby="image-format-heading">
+              <div class="subsection-heading">
+                <h2 id="image-format-heading"><label for="export-format" data-i18n="workbench.format"></label></h2>
+              </div>
               <select id="export-format">
                 <option value="png">PNG</option>
                 <option value="webp" data-i18n="workbench.webpLossless"></option>
               </select>
               <p class="field-note output-format-note">
-                <span data-i18n="workbench.lossless"></span> /
-                <span data-i18n="workbench.opaque"></span>
+                <span data-i18n="workbench.lossless"></span><span id="opaque-note"> / <span data-i18n="workbench.opaque"></span></span>
               </p>
-            </div>
+              <label class="preserve-colors" for="preserve-transparency">
+                <input id="preserve-transparency" class="sr-only" type="checkbox">
+                <span class="checkbox-mark" aria-hidden="true">[<span class="checkbox-symbol">X</span>]</span>
+                <span data-i18n="workbench.preserveTransparency"></span>
+              </label>
+            </section>
             <div id="video-output" hidden>
-              <div class="output-format">
-                <label for="video-format" data-i18n="workbench.format"></label>
+              <section class="output-format-section" aria-labelledby="video-format-heading">
+                <div class="subsection-heading">
+                  <h2 id="video-format-heading"><label for="video-format" data-i18n="workbench.format"></label></h2>
+                </div>
                 <select id="video-format"><option value="gif">GIF</option><option value="mp4">MP4</option></select>
-              </div>
+              </section>
               <div id="mp4-quality" class="output-format" hidden>
                 <span data-i18n="video.quality"></span>
                 <span data-i18n="video.preserveDetails"></span>
@@ -406,6 +417,47 @@
               <span data-i18n="workbench.resizeHelp"></span>
             </p>
           </section>
+          <section id="preferences-settings" role="tabpanel" aria-labelledby="tab-preferences" hidden>
+            <div class="setting-section language-control">
+              <div class="subsection-heading"><h2><label for="language" data-i18n="common.language"></label></h2></div>
+              <select id="language" data-i18n-aria-label="common.language"></select>
+            </div>
+            <div class="setting-section">
+              <div class="subsection-heading"><h2 data-i18n="workbench.theme"></h2></div>
+              <button id="theme-toggle" class="theme-toggle" type="button" aria-label=""></button>
+            </div>
+          </section>
+          <section id="about-settings" role="tabpanel" aria-labelledby="tab-about" hidden>
+            <div class="about-identity">
+              <span class="footer-glyph" aria-hidden="true">
+                <span>R</span>
+                <span>O S A</span>
+                <span>R E T Í C</span>
+                <span>U L A</span>
+                <span>R</span>
+              </span>
+            </div>
+            <p class="workbench-description" data-i18n="workbench.description"></p>
+            <p class="meta about-local" data-i18n="workbench.local"></p>
+            <dl class="about-credits">
+              <div class="about-credit">
+                <dt data-i18n="workbench.author"></dt><span class="about-leader" aria-hidden="true"></span>
+                <dd><a href="https://rosa-gus.github.io/portfolio" target="_blank" rel="noopener noreferrer">rosa gus <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></dd>
+              </div>
+              <div class="about-credit">
+                <dt data-i18n="workbench.sourceCode"></dt><span class="about-leader" aria-hidden="true"></span>
+                <dd><a href="https://github.com/rosa-gus/rosa-reticula" target="_blank" rel="noopener noreferrer">GitHub <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></dd>
+              </div>
+              <div class="about-credit">
+                <dt data-i18n="workbench.license"></dt><span class="about-leader" aria-hidden="true"></span>
+                <dd><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer"><span data-license></span> <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></dd>
+              </div>
+              <div class="about-credit">
+                <dt data-i18n="workbench.version"></dt><span class="about-leader" aria-hidden="true"></span>
+                <dd class="brand-version"></dd>
+              </div>
+            </dl>
+          </section>
         </div>
       </aside>
     </section>
@@ -420,47 +472,14 @@
     </div>
     <div class="export-actions">
       <button id="export-image" class="primary" type="button" disabled>
-        [<span id="export-label"></span>]
+        <span id="export-label"></span>
       </button>
       <button id="cancel-video-export" class="text-button" type="button" data-i18n="video.cancel" hidden></button>
     </div>
   </div>
 </main>
 </div>
-<footer class="page-footer">
-  <div class="footer-identity">
-    <span class="footer-glyph" aria-hidden="true">
-      <span>R</span>
-      <span>O S A</span>
-      <span>R E T Í C</span>
-      <span>U L A</span>
-      <span>R</span>
-    </span>
-    <span class="footer-wordmark">Rosa Retícula</span>
-    <span class="footer-byline meta">
-      <span data-i18n="workbench.by"></span>
-      <a
-        class="author-link"
-        href="https://rosa-gus.github.io/portfolio"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span class="author-accent">rosa</span>-gus
-      </a>
-    </span>
-  </div>
-  <nav class="footer-links" aria-label="" data-i18n-aria-label="workbench.resources">
-    <a href="https://github.com/rosa-gus/rosa-reticula" target="_blank" rel="noopener noreferrer">
-      [<span data-i18n="workbench.repository"></span>
-      <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span>]
-    </a>
-    <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">
-      <span class="sr-only" data-i18n="workbench.license"></span>
-      [<span data-license></span>
-      <span class="icon-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span>]
-    </a>
-  </nav>
-</footer>
+
 <template id="range-control-template">
   <div class="control">
     <div class="control-heading">
@@ -470,7 +489,10 @@
       </div>
       <output></output>
     </div>
-    <input type="range">
+    <div class="range-scale">
+      <div class="range-marks" aria-hidden="true"></div>
+      <input type="range">
+    </div>
   </div>
 </template>
 

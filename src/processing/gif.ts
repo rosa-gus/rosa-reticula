@@ -3,23 +3,30 @@ import { duotone } from "../core/pipeline.ts";
 
 const MAX_BYTES = 128 * 1024 * 1024;
 
-/** GIF89a encoder for opaque, indexed, full-size frames. No quantization is needed:
- * the workbench's 256 duotone levels are the global color table. */
+/** GIF89a encoder for opaque, indexed, full-size frames with one global palette. */
 export class GifEncoder {
   private chunks: Uint8Array[] = [];
   private size = 0;
   private finished = false;
   private width: number;
   private height: number;
-  constructor(width: number, height: number, shadow: string, highlight: string) {
+  constructor(width: number, height: number, palette: Uint8Array);
+  constructor(width: number, height: number, shadow: string, highlight: string);
+  constructor(width: number, height: number, paletteOrShadow: Uint8Array | string, highlight?: string) {
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 65535 || height > 65535)
       throw new AppError("dimensions");
     this.width = width;
     this.height = height;
     this.add(new TextEncoder().encode("GIF89a"));
     this.add(Uint8Array.of(width & 255, width >> 8, height & 255, height >> 8, 0xf7, 0, 0));
-    const colors = duotone({ width: 256, height: 1, gray: Uint8Array.from({ length: 256 }, (_, i) => i) }, shadow, highlight);
-    this.add(Uint8Array.from({ length: 768 }, (_, i) => colors.rgba[Math.floor(i / 3) * 4 + i % 3]));
+    if (typeof paletteOrShadow === "string" && highlight !== undefined) {
+      const colors = duotone({ width: 256, height: 1, gray: Uint8Array.from({ length: 256 }, (_, i) => i) }, paletteOrShadow, highlight);
+      this.add(Uint8Array.from({ length: 768 }, (_, i) => colors.rgba[Math.floor(i / 3) * 4 + i % 3]));
+    } else {
+      if (!(paletteOrShadow instanceof Uint8Array) || paletteOrShadow.length !== 768)
+        throw new AppError("videoExport");
+      this.add(paletteOrShadow.slice());
+    }
     // NETSCAPE2.0: repeat indefinitely.
     this.add(Uint8Array.of(0x21, 0xff, 11, ...new TextEncoder().encode("NETSCAPE2.0"), 3, 1, 0, 0, 0));
   }

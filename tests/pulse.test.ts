@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { createHash } from 'node:crypto'
 import { defaultPulse, createLightField, lightMask, illuminate, pulseLevel, animationPlan, validatePulse } from '../src/core/pulse.ts'
 import { GifEncoder } from '../src/processing/gif.ts'
+import { gifColorPalette } from '../src/processing/gif-palette.ts'
 import { AppError } from '../src/core/errors.ts'
 
 // Generated files were independently decoded with Pillow 12.3.0: every pixel,
@@ -90,6 +91,22 @@ test('GIF rejects malformed frames and delays', () => {
   assert.throws(() => gif.writeFrame(new Uint8Array(4), 1), AppError)
 })
 
+test('color GIF indices use one palette sampled across frames', () => {
+  const frameA = Uint8ClampedArray.of(19, 90, 5, 255, 208, 136, 28, 255)
+  const frameB = Uint8ClampedArray.of(19, 90, 5, 255, 222, 207, 48, 255)
+  const { palette, indexFrame } = gifColorPalette([frameA, frameB])
+  const gif = new GifEncoder(2, 1, palette)
+  const indexA = indexFrame(frameA), indexB = indexFrame(frameB)
+  assert.equal(indexA[0], indexB[0])
+  assert.notEqual(indexA[1], indexB[1])
+  for (const [rgba, index] of [[frameA, indexA], [frameB, indexB]] as const) {
+    for (let i = 0; i < index.length; i++)
+      assert.deepEqual([...palette.subarray(index[i] * 3, index[i] * 3 + 3)], [...rgba.subarray(i * 4, i * 4 + 3)])
+    gif.writeFrame(index, 4)
+  }
+  assert.deepEqual(new Uint8Array(gif.finish()).subarray(13, 781), palette)
+})
+
 test('organic light is deterministic, irregular, and evolves throughout the canvas', () => {
   const width = 96, height = 64
   const field = createLightField(width, height, defaultPulse)
@@ -144,7 +161,8 @@ test('organic controls independently affect motion, detail, and local illuminati
   const base = new Uint8Array(width * height).fill(80)
   const mask = createLightField(width, height, defaultPulse)(0, 4)
   const lit = illuminate(base, mask, defaultPulse, 0)
-  assert.ok(Math.max(...lit) - Math.min(...lit) > 50, 'local phases must not black out the entire field at phase zero')
+  const lightRange = (255 - base[0]) * defaultPulse.intensity
+  assert.ok(Math.max(...lit) - Math.min(...lit) > lightRange * 0.4, 'local phases must not black out the entire field at phase zero')
   assert.deepEqual(illuminate(base, mask, { ...defaultPulse, intensity: 0 }, 0), base)
   const dark = illuminate(base, mask, { ...defaultPulse, polarity: 'dark' }, 0)
   assert.ok(dark.every((value) => value <= 80))
