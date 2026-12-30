@@ -50,8 +50,8 @@
             <canvas id="result-canvas" aria-label="" data-i18n-aria-label="workbench.treatedImage"></canvas>
             <div id="light-overlay" class="light-overlay" hidden>
               <div id="light-ring" class="light-ring"></div>
-              <button id="light-position" class="light-handle" data-i18n-aria-label="video.position" aria-describedby="light-help" type="button">[+]</button>
-              <button id="light-radius" class="light-handle radius-handle" data-i18n-aria-label="video.radiusHandle" type="button">[&lt;&gt;]</button>
+              <button id="light-position" class="light-handle" data-i18n-aria-label="video.position" aria-describedby="light-help" type="button">+</button>
+              <button id="light-radius" class="light-handle radius-handle" data-i18n-aria-label="video.radiusHandle" type="button">&lt; &gt;</button>
             </div>
             <div id="original-layer" class="original-layer">
               <canvas id="original-canvas" aria-label="" data-i18n-aria-label="workbench.originalImage"></canvas>
@@ -78,6 +78,7 @@
               <span class="split-handle" aria-hidden="true"></span>
             </div>
             <div class="drop-overlay">
+              <div class="preview-letters" aria-hidden="true"></div>
               <span data-i18n="workbench.drop"></span>
               <span class="meta">PNG / JPEG / WebP</span>
             </div>

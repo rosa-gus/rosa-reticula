@@ -24,6 +24,25 @@ const controls = [
 /** Mount once; locale changes update bindings without replacing the workbench. */
 export function mountWorkbench(root: HTMLElement) {
   root.innerHTML = template;
+  const previewLetters = root.querySelector<HTMLElement>(".preview-letters")!;
+  const letters = "ROSA";
+  const positions: { x: number; y: number }[] = [];
+  let seed = 73129;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  for (let attempt = 0; attempt < 3000 && positions.length < 72; attempt++) {
+    const x = 0.25 + random() * 11.5;
+    const y = 0.25 + random() * 7.5;
+    if (positions.some((position) => Math.hypot(position.x - x, position.y - y) < 0.85)) continue;
+    positions.push({ x, y });
+    const letter = root.ownerDocument.createElement("span");
+    letter.textContent = letters[Math.floor(random() * letters.length)];
+    letter.style.left = `${x / 12 * 100}%`;
+    letter.style.top = `${y / 8 * 100}%`;
+    previewLetters.append(letter);
+  }
   const rangeTemplate = root.querySelector<HTMLTemplateElement>(
     "#range-control-template",
   )!;
